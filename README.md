@@ -21,6 +21,14 @@ Then open:
 - **Automated Engine & Accuracy Tests:** `http://127.0.0.1:8123/tests/runner.html`
 - **Headless Node.js Verifier** *(if Node.js is installed)*: `node tests/verifyEngine.mjs`
 
+## Open in a Browser
+The GitHub Actions workflow deploys this static site to GitHub Pages whenever changes are pushed to `main`:
+
+- **Game:** <https://yusra628-oss.github.io/adventureQuest/>
+- **Automated Engine & Accuracy Tests:** <https://yusra628-oss.github.io/adventureQuest/tests/runner.html>
+
+To enable deployment, open **Settings → Pages** and set the build and deployment source to **GitHub Actions**. The first deployment runs after that setting is saved and code is pushed to `main` (or started manually from the **Actions** tab). Because this repository is private, GitHub Pages availability and visitor access depend on the account's plan and Pages visibility settings.
+
 ## Project Documentation
 
 | Document | Description |
