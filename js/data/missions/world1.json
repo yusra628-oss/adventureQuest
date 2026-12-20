@@ -1,0 +1,428 @@
+{
+  "world": 1,
+  "title": "Village of Instructions",
+  "missions": [
+    {
+      "id": "w1_m01",
+      "world": 1,
+      "order": 1,
+      "type": "navigation",
+      "title": "First Light",
+      "story": "The Null Static scrambled the village lanterns. Guide Byte straight across the cobblestone path to reach the glowing beacon.",
+      "objectives": [
+        "Reach the golden Beacon tile."
+      ],
+      "concepts": ["sequencing", "statements"],
+      "learningObjective": "Order sequential movement instructions so the explorer reaches a target tile.",
+      "difficulty": "beginner",
+      "grid": {
+        "cols": 4,
+        "rows": 3,
+        "layout": [
+          "# # # #",
+          "S . . G",
+          "# # # #"
+        ]
+      },
+      "allowedBlocks": ["move_right"],
+      "maxBlocks": 8,
+      "parBlocks": 3,
+      "inputQueue": [],
+      "goal": {
+        "reachGoal": true,
+        "collectAllCrystals": false,
+        "expectedOutputs": []
+      },
+      "initialProgram": [],
+      "rewards": {
+        "xp": 50,
+        "crystals": 10
+      },
+      "cppBridge": {
+        "intro": "Every block you stacked becomes one C++ instruction. C++ runs them strictly from top to bottom, one line at a time.",
+        "highlightConcept": "Each statement in C++ ends with a semicolon (;), telling the computer where the instruction finishes.",
+        "showBoilerplateByDefault": false
+      },
+      "hints": [
+        "Count the steps between Byte and the golden Beacon on the right.",
+        "You need to repeat the Move Right command once for each open tile toward the Beacon.",
+        "Add 3 Move Right blocks in a row, then press Run!"
+      ],
+      "referenceSolution": [
+        { "id": "ref1", "type": "move_right" },
+        { "id": "ref2", "type": "move_right" },
+        { "id": "ref3", "type": "move_right" }
+      ],
+      "parSolution": [
+        { "id": "p1", "type": "move_right" },
+        { "id": "p2", "type": "move_right" },
+        { "id": "p3", "type": "move_right" }
+      ]
+    },
+    {
+      "id": "w1_m02",
+      "world": 1,
+      "order": 2,
+      "type": "collect",
+      "title": "The Shard Meadow",
+      "story": "A tiny Knowledge Crystal fell into the meadow beside the stone wall. Pick it up before stepping onto the exit beacon.",
+      "objectives": [
+        "Collect all Knowledge Crystals (1).",
+        "Reach the golden Beacon tile."
+      ],
+      "concepts": ["sequencing", "decomposition"],
+      "learningObjective": "Combine directional turns with an explicit Collect action in the correct order.",
+      "difficulty": "beginner",
+      "grid": {
+        "cols": 4,
+        "rows": 3,
+        "layout": [
+          "S . . .",
+          "# # C .",
+          ". . . G"
+        ]
+      },
+      "allowedBlocks": ["move_right", "move_down", "collect"],
+      "maxBlocks": 12,
+      "parBlocks": 6,
+      "inputQueue": [],
+      "goal": {
+        "reachGoal": true,
+        "collectAllCrystals": true,
+        "expectedOutputs": []
+      },
+      "initialProgram": [],
+      "rewards": {
+        "xp": 75,
+        "crystals": 15
+      },
+      "cppBridge": {
+        "intro": "Notice how moving onto the crystal does not automatically pick it up—computers only do exactly what you instruct them to do.",
+        "highlightConcept": "Break a goal into sub-tasks: (1) reach the crystal, (2) collect it, (3) reach the exit.",
+        "showBoilerplateByDefault": false
+      },
+      "hints": [
+        "Avoid the dark boulders in the middle row by walking east along the top path first.",
+        "When Byte stands on the cyan crystal tile, you must use the Collect block before walking away.",
+        "Route: Right, Right, Down, Collect, then step Down and Right (or Right and Down) to the Beacon."
+      ],
+      "referenceSolution": [
+        { "id": "ref1", "type": "move_right" },
+        { "id": "ref2", "type": "move_right" },
+        { "id": "ref3", "type": "move_down" },
+        { "id": "ref4", "type": "collect" },
+        { "id": "ref5", "type": "move_down" },
+        { "id": "ref6", "type": "move_right" }
+      ],
+      "parSolution": [
+        { "id": "p1", "type": "move_right" },
+        { "id": "p2", "type": "move_right" },
+        { "id": "p3", "type": "move_down" },
+        { "id": "p4", "type": "collect" },
+        { "id": "p5", "type": "move_right" },
+        { "id": "p6", "type": "move_down" }
+      ]
+    },
+    {
+      "id": "w1_m03",
+      "world": 1,
+      "order": 3,
+      "type": "navigation",
+      "title": "The Broken Well Path",
+      "story": "Fallen stones block the shortcut to the upper ridge. Plan a winding route through the lower courtyard, grab the crystal, and climb up to the Beacon.",
+      "objectives": [
+        "Collect all Knowledge Crystals (1).",
+        "Reach the golden Beacon tile."
+      ],
+      "concepts": ["sequencing", "decomposition", "planning"],
+      "learningObjective": "Plan a multi-turn path across all four cardinal directions before executing.",
+      "difficulty": "beginner",
+      "grid": {
+        "cols": 5,
+        "rows": 4,
+        "layout": [
+          "S . . # G",
+          "# . # # .",
+          ". C . . .",
+          ". . # . ."
+        ]
+      },
+      "allowedBlocks": ["move_right", "move_left", "move_up", "move_down", "collect"],
+      "maxBlocks": 16,
+      "parBlocks": 9,
+      "inputQueue": [],
+      "goal": {
+        "reachGoal": true,
+        "collectAllCrystals": true,
+        "expectedOutputs": []
+      },
+      "initialProgram": [],
+      "rewards": {
+        "xp": 90,
+        "crystals": 20
+      },
+      "cppBridge": {
+        "intro": "Every turn changes which statement runs next in sequence. Planning the whole route before pressing Run is just like designing a program before typing code.",
+        "highlightConcept": "Multiple valid paths can reach the same goal, while the shortest path minimizes unnecessary statements.",
+        "showBoilerplateByDefault": true
+      },
+      "hints": [
+        "Look for the single vertical opening from the top row down into the crystal courtyard.",
+        "Drop down past the boulder at column 2, collect the crystal, then walk straight east along the third row.",
+        "From the eastern edge (row 3, col 5), move Up twice to reach the Beacon."
+      ],
+      "referenceSolution": [
+        { "id": "ref1", "type": "move_right" },
+        { "id": "ref2", "type": "move_down" },
+        { "id": "ref3", "type": "move_down" },
+        { "id": "ref4", "type": "collect" },
+        { "id": "ref5", "type": "move_right" },
+        { "id": "ref6", "type": "move_right" },
+        { "id": "ref7", "type": "move_right" },
+        { "id": "ref8", "type": "move_up" },
+        { "id": "ref9", "type": "move_up" }
+      ],
+      "parSolution": [
+        { "id": "p1", "type": "move_right" },
+        { "id": "p2", "type": "move_down" },
+        { "id": "p3", "type": "move_down" },
+        { "id": "p4", "type": "collect" },
+        { "id": "p5", "type": "move_right" },
+        { "id": "p6", "type": "move_right" },
+        { "id": "p7", "type": "move_right" },
+        { "id": "p8", "type": "move_up" },
+        { "id": "p9", "type": "move_up" }
+      ]
+    },
+    {
+      "id": "w1_m04",
+      "world": 1,
+      "order": 4,
+      "type": "navigation",
+      "title": "The Village Gate",
+      "story": "The iron gate guarding the Beacon is locked! Fetch the golden Key from the north alcove, stand beside the gate, unlock it, and walk through.",
+      "objectives": [
+        "Pick up the Key and unlock the closed Gate.",
+        "Reach the golden Beacon tile."
+      ],
+      "concepts": ["sequencing", "task-order", "dependencies"],
+      "learningObjective": "Recognize order dependencies where one step (collecting a key) must happen before another (opening a gate).",
+      "difficulty": "beginner",
+      "grid": {
+        "cols": 5,
+        "rows": 3,
+        "layout": [
+          "S . . K #",
+          "# # . # #",
+          "G D . . ."
+        ]
+      },
+      "allowedBlocks": ["move_right", "move_left", "move_up", "move_down", "collect", "open_door"],
+      "maxBlocks": 18,
+      "parBlocks": 10,
+      "inputQueue": [],
+      "goal": {
+        "reachGoal": true,
+        "collectAllCrystals": false,
+        "expectedOutputs": []
+      },
+      "initialProgram": [],
+      "rewards": {
+        "xp": 110,
+        "crystals": 25
+      },
+      "cppBridge": {
+        "intro": "Programs depend heavily on order! If you tried to call openDoor() before grabbing the key, the step would fail because the required state wasn't ready yet.",
+        "highlightConcept": "Toggle 'Show C++ Frame' above to see the real #include and int main() wrapper around your statements.",
+        "showBoilerplateByDefault": true
+      },
+      "hints": [
+        "A locked gate blocks movement until you stand next to it with a Key and run Open Gate.",
+        "Go Right 3 times, Collect the Key, then backtrack 1 step Left to head south down the corridor.",
+        "At the bottom row, step Left beside the gate, use Open Gate, then move Left twice to the Beacon."
+      ],
+      "referenceSolution": [
+        { "id": "ref1", "type": "move_right" },
+        { "id": "ref2", "type": "move_right" },
+        { "id": "ref3", "type": "move_right" },
+        { "id": "ref4", "type": "collect" },
+        { "id": "ref5", "type": "move_left" },
+        { "id": "ref6", "type": "move_down" },
+        { "id": "ref7", "type": "move_down" },
+        { "id": "ref8", "type": "open_door" },
+        { "id": "ref9", "type": "move_left" },
+        { "id": "ref10", "type": "move_left" }
+      ],
+      "parSolution": [
+        { "id": "p1", "type": "move_right" },
+        { "id": "p2", "type": "move_right" },
+        { "id": "p3", "type": "move_right" },
+        { "id": "p4", "type": "collect" },
+        { "id": "p5", "type": "move_left" },
+        { "id": "p6", "type": "move_down" },
+        { "id": "p7", "type": "move_down" },
+        { "id": "p8", "type": "open_door" },
+        { "id": "p9", "type": "move_left" },
+        { "id": "p10", "type": "move_left" }
+      ]
+    },
+    {
+      "id": "w1_m05",
+      "world": 1,
+      "order": 5,
+      "type": "io",
+      "title": "The Echo Scroll",
+      "story": "The village keeper waits for today's secret password: \"SUN\". Read the incoming Rune word, echo it back to the console, grab the crystal, and step onto the Beacon.",
+      "objectives": [
+        "Read the input word \"SUN\" and echo it to Output.",
+        "Collect all Knowledge Crystals (1).",
+        "Reach the golden Beacon tile."
+      ],
+      "concepts": ["input-output", "sequencing"],
+      "learningObjective": "Understand how input (cin) stores incoming data and output (cout) displays it back out.",
+      "difficulty": "beginner",
+      "grid": {
+        "cols": 5,
+        "rows": 3,
+        "layout": [
+          "# # C # #",
+          "S . . . G",
+          "# # # # #"
+        ]
+      },
+      "allowedBlocks": ["move_right", "move_up", "move_down", "collect", "read_input", "say"],
+      "maxBlocks": 14,
+      "parBlocks": 9,
+      "inputQueue": ["SUN"],
+      "goal": {
+        "reachGoal": true,
+        "collectAllCrystals": true,
+        "expectedOutputs": ["SUN"]
+      },
+      "initialProgram": [],
+      "rewards": {
+        "xp": 130,
+        "crystals": 30
+      },
+      "cppBridge": {
+        "intro": "In C++, cin >> rune; receives input data from outside the program, and cout << rune; sends it out so the user or system can read it!",
+        "highlightConcept": "Look at the arrows: cin uses >> (data flows INto the variable), while cout uses << (data flows OUT to the screen).",
+        "showBoilerplateByDefault": true
+      },
+      "hints": [
+        "Input and Output blocks work from any safe tile—just make sure Read Rune runs BEFORE Echo Rune!",
+        "Read Rune loads \"SUN\" from the scroll into memory; Echo Rune prints whatever you read.",
+        "Walk right 2 steps, grab the crystal up north, return down, walk right 2 more steps, and include Read Rune followed by Echo Rune."
+      ],
+      "referenceSolution": [
+        { "id": "ref1", "type": "read_input" },
+        { "id": "ref2", "type": "say" },
+        { "id": "ref3", "type": "move_right" },
+        { "id": "ref4", "type": "move_right" },
+        { "id": "ref5", "type": "move_up" },
+        { "id": "ref6", "type": "collect" },
+        { "id": "ref7", "type": "move_down" },
+        { "id": "ref8", "type": "move_right" },
+        { "id": "ref9", "type": "move_right" }
+      ],
+      "parSolution": [
+        { "id": "p1", "type": "read_input" },
+        { "id": "p2", "type": "say" },
+        { "id": "p3", "type": "move_right" },
+        { "id": "p4", "type": "move_right" },
+        { "id": "p5", "type": "move_up" },
+        { "id": "p6", "type": "collect" },
+        { "id": "p7", "type": "move_down" },
+        { "id": "p8", "type": "move_right" },
+        { "id": "p9", "type": "move_right" }
+      ]
+    },
+    {
+      "id": "w1_m06",
+      "world": 1,
+      "order": 6,
+      "type": "boss",
+      "title": "The Village Beacon (Boss)",
+      "story": "Time to restore the Shard of Sequence! Gather the final Knowledge Crystal, recover the Key, unlock the eastern Gate, echo the beacon word \"LIGHT\", and light the Beacon.",
+      "objectives": [
+        "Collect all Knowledge Crystals (1) and the Key.",
+        "Unlock the closed Gate.",
+        "Read and echo \"LIGHT\" to Output.",
+        "Reach the golden Beacon tile."
+      ],
+      "concepts": ["sequencing", "decomposition", "task-order", "input-output"],
+      "learningObjective": "Synthesize sequencing, resource dependencies, and basic I/O into one complete program.",
+      "difficulty": "intermediate",
+      "grid": {
+        "cols": 6,
+        "rows": 4,
+        "layout": [
+          "S . # . K #",
+          ". . . . . #",
+          "# C # # D G",
+          "# . . . . #"
+        ]
+      },
+      "allowedBlocks": ["move_right", "move_left", "move_up", "move_down", "collect", "open_door", "read_input", "say"],
+      "maxBlocks": 26,
+      "parBlocks": 16,
+      "inputQueue": ["LIGHT"],
+      "goal": {
+        "reachGoal": true,
+        "collectAllCrystals": true,
+        "expectedOutputs": ["LIGHT"]
+      },
+      "initialProgram": [],
+      "rewards": {
+        "xp": 200,
+        "crystals": 50
+      },
+      "cppBridge": {
+        "intro": "You just authored a complete multi-step C++ program combining sequential movement, state-changing commands, input (cin), and output (cout)!",
+        "highlightConcept": "Every complex program—from video games to rockets—is built by breaking a huge goal into small, ordered statements like these.",
+        "showBoilerplateByDefault": true
+      },
+      "hints": [
+        "Break this into 4 mini-goals: (1) Crystal, (2) Key, (3) Unlock & walk to Beacon, (4) Read & Echo \"LIGHT\".",
+        "You can approach the locked Gate from the north row (after grabbing the Key) OR from the lower courtyard.",
+        "Fastest route: Down, Right, Down, Collect Crystal, Up, Right×3, Up, Collect Key, Down, Open Gate, Down, Right (plus Read Rune & Echo Rune anywhere!)."
+      ],
+      "referenceSolution": [
+        { "id": "ref1", "type": "read_input" },
+        { "id": "ref2", "type": "say" },
+        { "id": "ref3", "type": "move_down" },
+        { "id": "ref4", "type": "move_right" },
+        { "id": "ref5", "type": "move_down" },
+        { "id": "ref6", "type": "collect" },
+        { "id": "ref7", "type": "move_up" },
+        { "id": "ref8", "type": "move_right" },
+        { "id": "ref9", "type": "move_right" },
+        { "id": "ref10", "type": "move_right" },
+        { "id": "ref11", "type": "move_up" },
+        { "id": "ref12", "type": "collect" },
+        { "id": "ref13", "type": "move_down" },
+        { "id": "ref14", "type": "open_door" },
+        { "id": "ref15", "type": "move_down" },
+        { "id": "ref16", "type": "move_right" }
+      ],
+      "parSolution": [
+        { "id": "p1", "type": "read_input" },
+        { "id": "p2", "type": "say" },
+        { "id": "p3", "type": "move_down" },
+        { "id": "p4", "type": "move_right" },
+        { "id": "p5", "type": "move_down" },
+        { "id": "p6", "type": "collect" },
+        { "id": "p7", "type": "move_up" },
+        { "id": "p8", "type": "move_right" },
+        { "id": "p9", "type": "move_right" },
+        { "id": "p10", "type": "move_right" },
+        { "id": "p11", "type": "move_up" },
+        { "id": "p12", "type": "collect" },
+        { "id": "p13", "type": "move_down" },
+        { "id": "p14", "type": "open_door" },
+        { "id": "p15", "type": "move_down" },
+        { "id": "p16", "type": "move_right" }
+      ]
+    }
+  ]
+}

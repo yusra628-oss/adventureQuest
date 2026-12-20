@@ -1,0 +1,230 @@
+/* ==========================================================================
+   LogicQuest 2D CSS Grid Board, Tiles & Entity Animations (60fps transform)
+   ========================================================================== */
+
+.board-wrapper {
+  flex: 1;
+  min-height: 180px;
+  display: grid;
+  place-items: center;
+  padding: var(--sp-2);
+}
+
+.board-frame {
+  position: relative;
+  padding: 10px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(160deg, #2b3a4f, #1a2434);
+  border: 2px solid rgba(148, 163, 184, 0.28);
+  box-shadow: var(--shadow-md);
+}
+
+.game-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--cell-size));
+  grid-template-rows: repeat(var(--rows), var(--cell-size));
+  gap: 3px;
+  background: rgba(15, 23, 42, 0.55);
+  padding: 3px;
+  border-radius: var(--radius-sm);
+}
+
+.grid-tile {
+  position: relative;
+  width: var(--cell-size);
+  height: var(--cell-size);
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  background: var(--tile-grass-a);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+  user-select: none;
+}
+
+.grid-tile.alt {
+  background: var(--tile-grass-b);
+}
+
+.grid-tile.wall {
+  background: linear-gradient(180deg, var(--tile-wall-top) 0%, var(--tile-wall-side) 100%);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.22), inset 0 -5px 0 rgba(15, 23, 42, 0.48);
+}
+
+.grid-tile.goal {
+  background: radial-gradient(circle, #ca8a04 0%, #713f12 100%);
+  box-shadow: inset 0 0 0 2px rgba(253, 224, 71, 0.65);
+}
+
+.grid-tile.door-closed {
+  background: linear-gradient(180deg, #9a3412, #431407);
+  box-shadow: inset 0 0 0 2px rgba(251, 146, 60, 0.55);
+}
+
+.grid-tile.door-open {
+  background: var(--tile-door-open);
+  box-shadow: inset 0 0 0 2px rgba(52, 211, 153, 0.45);
+}
+
+.grid-tile.tile-pulse {
+  box-shadow: inset 0 0 0 3px var(--accent-cyan-bright), 0 0 14px rgba(34, 211, 238, 0.45);
+}
+
+.grid-tile.tile-error {
+  box-shadow: inset 0 0 0 3px var(--color-error), 0 0 16px rgba(244, 63, 94, 0.55);
+  animation: tileShake 0.28s ease;
+}
+
+.tile-sprite {
+  width: 68%;
+  height: 68%;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.tile-sprite.crystal-glow {
+  filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.8));
+  animation: gentleFloat 2.4s ease-in-out infinite;
+}
+
+.tile-sprite.key-glow {
+  filter: drop-shadow(0 0 7px rgba(251, 191, 36, 0.78));
+  animation: gentleFloat 2.6s ease-in-out infinite;
+}
+
+.tile-sprite.goal-glow {
+  filter: drop-shadow(0 0 10px rgba(253, 224, 71, 0.85));
+}
+
+.tile-coord {
+  position: absolute;
+  bottom: 2px;
+  right: 4px;
+  font-size: 9px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.34);
+  pointer-events: none;
+}
+
+/* Explorer / Byte Entity Layer (GPU transform-only movement) */
+.explorer-entity {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: var(--cell-size);
+  height: var(--cell-size);
+  display: grid;
+  place-items: center;
+  z-index: 10;
+  pointer-events: none;
+  transform: translate3d(
+    calc(var(--col, 0) * (var(--cell-size) + 3px)),
+    calc(var(--row, 0) * (var(--cell-size) + 3px)),
+    0
+  );
+  transition: transform 0.24s cubic-bezier(0.25, 0.8, 0.25, 1);
+  will-change: transform;
+}
+
+.explorer-entity.fast {
+  transition-duration: 0.12s;
+}
+
+.explorer-inner {
+  width: 78%;
+  height: 78%;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45));
+  transition: filter 0.15s ease;
+}
+
+.explorer-entity.state-running .explorer-inner {
+  filter: drop-shadow(0 0 12px rgba(34, 211, 238, 0.85));
+}
+
+.explorer-entity.state-error .explorer-inner {
+  filter: drop-shadow(0 0 14px rgba(244, 63, 94, 0.95));
+  animation: entityBump 0.32s ease;
+}
+
+.explorer-entity.state-victory .explorer-inner {
+  filter: drop-shadow(0 0 16px rgba(250, 204, 21, 0.95));
+  animation: victoryHop 0.5s ease 2;
+}
+
+.board-legend {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+@keyframes gentleFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes tileShake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-3px);
+  }
+  75% {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes entityBump {
+  0%, 100% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.12, 0.88);
+  }
+  70% {
+    transform: scale(0.95, 1.05);
+  }
+}
+
+@keyframes victoryHop {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-10px) scale(1.08);
+  }
+}
+
+@media (max-width: 959px) {
+  .board-wrapper {
+    min-height: 0;
+    padding: 2px;
+  }
+
+  .board-frame {
+    padding: 6px;
+  }
+
+  .board-legend {
+    display: none;
+  }
+}

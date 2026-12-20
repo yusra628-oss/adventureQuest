@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="LogicQuest — An interactive 2D adventure game that teaches logical thinking and C++ programming from scratch." />
+  <title>LogicQuest — Learn Logic &amp; C++ Through Adventure</title>
+  <link rel="stylesheet" href="./css/theme.css" />
+  <link rel="stylesheet" href="./css/layout.css" />
+  <link rel="stylesheet" href="./css/game-grid.css" />
+  <link rel="stylesheet" href="./css/workbench.css" />
+</head>
+<body>
+  <div id="app" class="app-shell" aria-live="off">
+    <noscript>
+      <div class="noscript-banner">
+        LogicQuest requires JavaScript enabled in your browser to run interactive puzzles.
+      </div>
+    </noscript>
+  </div>
+
+  <!-- Live screen-reader announcement region -->
+  <div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Modal & drawer mount root -->
+  <div id="modal-root" class="modal-root" aria-hidden="true"></div>
+
+  <!-- Toast notification root -->
+  <div id="toast-root" class="toast-root" aria-live="polite"></div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

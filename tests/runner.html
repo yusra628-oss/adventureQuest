@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>LogicQuest — Browser ES-Module Engine Test Runner</title>
+  <style>
+    body {
+      font-family: Consolas, ui-monospace, monospace;
+      background: #0b1120;
+      color: #e2e8f0;
+      padding: 24px;
+      line-height: 1.5;
+    }
+    h1 { color: #22d3ee; margin-top: 0; }
+    .pass { color: #4ade80; }
+    .fail { color: #fb7185; font-weight: bold; }
+    .summary {
+      margin-top: 18px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      background: #172033;
+      font-size: 1.05rem;
+    }
+    pre { margin: 4px 0; }
+  </style>
+</head>
+<body>
+  <h1>LogicQuest — Engine &amp; Accuracy Test Runner</h1>
+  <div id="log"></div>
+  <div id="summary" class="summary">Running checks...</div>
+
+  <script type="module">
+    import { simulate } from '../js/engine/simulator.js';
+    import { validateMissionSchema, evaluateStars, mergeBestProgress } from '../js/engine/validator.js';
+    import { transpileToCpp } from '../js/engine/cppGen.js';
+    import { sanitizeSave, importSaveJson, createDefaultSave } from '../js/state/storage.js';
+
+    const logEl = document.getElementById('log');
+    const summaryEl = document.getElementById('summary');
+    let passed = 0;
+    let failed = 0;
+
+    function assert(cond, msg) {
+      if (!cond) throw new Error(msg || 'Assertion failed');
+    }
+    function assertEq(actual, expected, msg) {
+      const a = JSON.stringify(actual);
+      const e = JSON.stringify(expected);
+      if (a !== e) throw new Error(`${msg || 'Mismatch'}: got ${a}, expected ${e}`);
+    }
+    function test(name, fn) {
+      const row = document.createElement('pre');
+      try {
+        fn();
+        passed += 1;
+        row.className = 'pass';
+        row.textContent = `PASS  ${name}`;
+      } catch (err) {
+        failed += 1;
+        row.className = 'fail';
+        row.textContent = `FAIL  ${name}\n      -> ${err.message}`;
+      }
+      logEl.appendChild(row);
+    }
+    function mkAst(types) {
+      return types.map((type, i) => ({ id: `t_${i + 1}`, type }));
+    }
+
+    const resp = await fetch('../js/data/missions/world1.json');
+    const pack = await resp.json();
+    const missions = pack.missions;
+    const byId = Object.fromEntries(missions.map((m) => [m.id, m]));
+
+    // 1. Schemas & unique IDs
+    const seen = new Set();
+    for (const m of missions) {
+      test(`Schema valid: ${m.id} (${m.title})`, () => {
+        assert(!seen.has(m.id), `Duplicate id ${m.id}`);
+        seen.add(m.id);
+        const chk = validateMissionSchema(m);
+        assert(chk.valid, chk.errors.join('; '));
+      });
+    }
+
+    // 2. Reference, Par, Determinism, Immutability, <20ms speed
+    for (const m of missions) {
+      test(`Reference & Par + determinism + immutability + <20ms: ${m.id}`, () => {
+        const before = JSON.stringify(m);
+        const t0 = performance.now();
+        const r1 = simulate(m, m.referenceSolution);
+        const dt = performance.now() - t0;
+        const r2 = simulate(m, m.referenceSolution);
+        assert(r1.passed, `Ref failed: ${r1.message}`);
+        assertEq(r1, r2, 'Not deterministic');
+        assertEq(JSON.stringify(m), before, 'Mutated mission data');
+        assert(dt < 20, `Slow sim: ${dt.toFixed(2)}ms`);
+        const p = simulate(m, m.parSolution);
+        assert(p.passed, `Par failed: ${p.message}`);
+        const st = evaluateStars({ passed: true, maxHintTierUsed: 0, blockCount: p.stats.blockCount, parBlocks: m.parBlocks });
+        assertEq(st.total, 3, 'Par must earn 3 stars');
+      });
+    }
+
+    // 3. Multiple valid solutions
+    test('Multiple valid solutions: w1_m02 longer 7-block sequence passes (2 stars)', () => {
+      const r = simulate(byId.w1_m02, mkAst(['collect', 'move_right', 'move_right', 'move_down', 'collect', 'move_right', 'move_down']));
+      assert(r.passed, r.message);
+      const st = evaluateStars({ passed: true, maxHintTierUsed: 0, blockCount: r.stats.blockCount, parBlocks: byId.w1_m02.parBlocks });
+      assertEq(st, { solved: true, independent: true, efficient: false, total: 2 });
+    });
+
+    test('Multiple valid solutions: w1_m05 echo at end passes', () => {
+      const r = simulate(byId.w1_m05, mkAst(['move_right', 'move_right', 'move_up', 'collect', 'move_down', 'move_right', 'move_right', 'read_input', 'say']));
+      assert(r.passed, r.message);
+    });
+
+    test('Multiple valid solutions: w1_m06 key-first + south-side approach passes', () => {
+      const r = simulate(byId.w1_m06, mkAst([
+        'move_right', 'move_down', 'move_right', 'move_right', 'move_right',
+        'move_up', 'collect', 'move_down', 'move_left', 'move_left', 'move_left',
+        'move_down', 'collect', 'move_down', 'move_right', 'move_right', 'move_right',
+        'open_door', 'move_up', 'move_right', 'read_input', 'say'
+      ]));
+      assert(r.passed, r.message);
+    });
+
+    // 4. All negative & edge cases
+    test('Edge: EMPTY_PROGRAM', () => assertEq(simulate(byId.w1_m01, []).failureReason, 'EMPTY_PROGRAM'));
+    test('Edge: MAX_BLOCKS_EXCEEDED', () => assertEq(simulate(byId.w1_m01, mkAst(Array(9).fill('move_right'))).failureReason, 'MAX_BLOCKS_EXCEEDED'));
+    test('Edge: BLOCK_NOT_ALLOWED', () => assertEq(simulate(byId.w1_m01, mkAst(['move_left'])).failureReason, 'BLOCK_NOT_ALLOWED'));
+    test('Edge: OUT_OF_BOUNDS', () => assertEq(simulate(byId.w1_m01, mkAst(['move_right', 'move_right', 'move_right', 'move_right'])).failureReason, 'OUT_OF_BOUNDS'));
+    test('Edge: COLLISION_WALL', () => assertEq(simulate(byId.w1_m02, mkAst(['move_down'])).failureReason, 'COLLISION_WALL'));
+    test('Edge: GOAL_NOT_REACHED', () => assertEq(simulate(byId.w1_m01, mkAst(['move_right', 'move_right'])).failureReason, 'GOAL_NOT_REACHED'));
+    test('Edge: CRYSTALS_MISSING', () => assertEq(simulate(byId.w1_m02, mkAst(['move_right', 'move_right', 'move_right', 'move_down', 'move_down'])).failureReason, 'CRYSTALS_MISSING'));
+    test('Edge: KEY_REQUIRED', () => assertEq(simulate(byId.w1_m04, mkAst(['move_right', 'move_right', 'move_down', 'move_down', 'open_door'])).failureReason, 'KEY_REQUIRED'));
+    test('Edge: DOOR_LOCKED', () => assertEq(simulate(byId.w1_m04, mkAst(['move_right', 'move_right', 'move_down', 'move_down', 'move_left'])).failureReason, 'DOOR_LOCKED'));
+    test('Edge: NO_DOOR_NEARBY', () => assertEq(simulate(byId.w1_m04, mkAst(['open_door'])).failureReason, 'NO_DOOR_NEARBY'));
+    test('Edge: RUNE_EMPTY', () => assertEq(simulate(byId.w1_m05, mkAst(['say'])).failureReason, 'RUNE_EMPTY'));
+    test('Edge: NO_INPUT_LEFT', () => assertEq(simulate(byId.w1_m05, mkAst(['read_input', 'read_input'])).failureReason, 'NO_INPUT_LEFT'));
+    test('Edge: OUTPUT_MISSING', () => assertEq(simulate(byId.w1_m05, mkAst(['move_right', 'move_right', 'move_up', 'collect', 'move_down', 'move_right', 'move_right'])).failureReason, 'OUTPUT_MISSING'));
+    test('Edge: INFINITE_LOOP_DETECTED (maxSteps cap)', () => assertEq(simulate(byId.w1_m01, mkAst(['move_right', 'move_right', 'move_right']), { maxSteps: 2 }).failureReason, 'INFINITE_LOOP_DETECTED'));
+    test('Edge: COLLECT_EMPTY non-fatal', () => assert(simulate(byId.w1_m02, mkAst(['collect', 'move_right', 'move_right', 'move_down', 'collect', 'move_right', 'move_down'])).passed));
+
+    // 5. Transpiler
+    test('Transpiler: minimal C++ omits <string>', () => {
+      const out = transpileToCpp(mkAst(['move_right', 'collect']), { showBoilerplate: true });
+      assert(out.code.includes('#include <iostream>'));
+      assert(!out.code.includes('#include <string>'));
+      assertEq((out.code.match(/\{/g) || []).length, (out.code.match(/\}/g) || []).length);
+      assertEq(out.lines.filter((l) => l.blockId === 't_1').length, 1);
+      assert(out.lines.every((l) => l.explanation.length > 5));
+    });
+    test('Transpiler: IO includes <string> + rune declaration', () => {
+      const out = transpileToCpp(mkAst(['read_input', 'say']), { showBoilerplate: true });
+      assert(out.code.includes('#include <string>'));
+      assert(out.code.includes('string rune;'));
+      assert(out.code.includes('cin >> rune;'));
+      assert(out.code.includes('cout << rune;'));
+    });
+
+    // 6. Rewards anti-farming
+    test('Rewards: monotonic stars + zero XP farming', () => {
+      const a = mergeBestProgress(null, { solved: true, independent: false, efficient: false, total: 1 }, { xp: 50, crystals: 10 }, 5);
+      assertEq([a.xpDelta, a.crystalsDelta], [50, 10]);
+      const b = mergeBestProgress(a.record, { solved: true, independent: false, efficient: false, total: 1 }, { xp: 50, crystals: 10 }, 5);
+      assertEq([b.xpDelta, b.crystalsDelta], [0, 0]);
+      const c = mergeBestProgress(b.record, { solved: true, independent: true, efficient: true, total: 3 }, { xp: 50, crystals: 10 }, 3);
+      assertEq([c.xpDelta, c.crystalsDelta, c.record.bestBlocks], [40, 15, 3]);
+      const d = mergeBestProgress(c.record, { solved: true, independent: false, efficient: false, total: 1 }, { xp: 50, crystals: 10 }, 7);
+      assertEq([d.xpDelta, d.record.stars.total, d.record.bestBlocks], [0, 3, 3]);
+    });
+
+    // 7. Storage sanitization & corrupt import guard
+    test('Storage: sanitizes tampered values safely', () => {
+      const s = sanitizeSave({ profile: { name: '  Hero  ', avatar: 'invalid' }, stats: { xp: -50, crystals: 'bad' }, settings: { theme: 'neon', speed: '99x' } });
+      assertEq(s.profile.avatar, 'cyan');
+      assertEq(s.stats.xp, 0);
+      assertEq(s.stats.crystals, 0);
+      assertEq(s.settings.theme, 'dark');
+      assertEq(s.settings.speed, '1x');
+    });
+    test('Storage: rejects invalid JSON & wrong schemaVersion', () => {
+      assert(!importSaveJson('{broken').ok);
+      assert(!importSaveJson(JSON.stringify({ schemaVersion: 99 })).ok);
+      assert(importSaveJson(JSON.stringify(createDefaultSave())).ok);
+    });
+
+    summaryEl.className = `summary ${failed === 0 ? 'pass' : 'fail'}`;
+    summaryEl.textContent = `SUMMARY: ${passed} passed, ${failed} failed`;
+    document.body.dataset.result = failed === 0 ? 'ALL_PASS' : 'HAS_FAIL';
+  </script>
+</body>
+</html>
