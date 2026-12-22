@@ -27,7 +27,7 @@ The GitHub Actions workflow deploys this static site to GitHub Pages whenever ch
 - **Game:** <https://yusra628-oss.github.io/logicQuest/>
 - **Automated Engine & Accuracy Tests:** <https://yusra628-oss.github.io/logicQuest/tests/runner.html>
 
-To enable deployment, open **Settings → Pages** and set the build and deployment source to **GitHub Actions**. The first deployment runs after that setting is saved and code is pushed to `main` (or started manually from the **Actions** tab). Because this repository is private, GitHub Pages availability and visitor access depend on the account's plan and Pages visibility settings.
+To enable deployment, open **Settings → Pages** and set the build and deployment source to **GitHub Actions**. The first deployment runs after that setting is saved and code is pushed to `main` (or started manually from the **Actions** tab). This repository is public; the new Pages URLs will be available after the repository is renamed to `logicQuest` and the deployment completes.
 
 ## Project Documentation
 
