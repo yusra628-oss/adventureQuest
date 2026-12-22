@@ -24,10 +24,10 @@ Then open:
 ## Open in a Browser
 The GitHub Actions workflow deploys this static site to GitHub Pages whenever changes are pushed to `main`:
 
-- **Game:** <https://yusra628-oss.github.io/logicQuest/>
-- **Automated Engine & Accuracy Tests:** <https://yusra628-oss.github.io/logicQuest/tests/runner.html>
+- **Game:** <https://yusra628-oss.github.io/adventureQuest/>
+- **Automated Engine & Accuracy Tests:** <https://yusra628-oss.github.io/adventureQuest/tests/runner.html>
 
-To enable deployment, open **Settings → Pages** and set the build and deployment source to **GitHub Actions**. The first deployment runs after that setting is saved and code is pushed to `main` (or started manually from the **Actions** tab). This repository is public; the new Pages URLs will be available after the repository is renamed to `logicQuest` and the deployment completes.
+To enable deployment, open **Settings → Pages** and set the build and deployment source to **GitHub Actions**. The first deployment runs after that setting is saved and code is pushed to `main` (or started manually from the **Actions** tab). This repository is public; visitors can access GitHub Pages after deployment completes.
 
 ## Project Documentation
 
@@ -39,7 +39,7 @@ To enable deployment, open **Settings → Pages** and set the build and deployme
 ## Project Structure
 
 ```text
-logicQuest/
+adventureQuest/
 ├── index.html
 ├── README.md
 ├── BLUEPRINT.md
