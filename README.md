@@ -24,8 +24,8 @@ Then open:
 ## Open in a Browser
 The GitHub Actions workflow deploys this static site to GitHub Pages whenever changes are pushed to `main`:
 
-- **Game:** <https://yusra628-oss.github.io/adventureQuest/>
-- **Automated Engine & Accuracy Tests:** <https://yusra628-oss.github.io/adventureQuest/tests/runner.html>
+- **Game:** <https://yusra628-oss.github.io/logicQuest/>
+- **Automated Engine & Accuracy Tests:** <https://yusra628-oss.github.io/logicQuest/tests/runner.html>
 
 To enable deployment, open **Settings → Pages** and set the build and deployment source to **GitHub Actions**. The first deployment runs after that setting is saved and code is pushed to `main` (or started manually from the **Actions** tab). Because this repository is private, GitHub Pages availability and visitor access depend on the account's plan and Pages visibility settings.
 
@@ -39,7 +39,7 @@ To enable deployment, open **Settings → Pages** and set the build and deployme
 ## Project Structure
 
 ```text
-adventureQuest/
+logicQuest/
 ├── index.html
 ├── README.md
 ├── BLUEPRINT.md
